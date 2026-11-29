@@ -1,10 +1,27 @@
 {
   "bar": {
+    "background": "opaque",
     "layout": {
       "center": [
         {
           "format": "ddd d MMM h:mm AP",
           "id": "tmn73.calendar"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "omarchy.system-update"
+        },
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "local.timer"
         }
       ],
       "left": [
@@ -17,20 +34,20 @@
       ],
       "right": [
         {
-          "id": "ghost.tray",
           "hidden": [
             "steam",
             "vesktop_status_icon_1",
             "wine-0x200e2-0"
           ],
+          "id": "ghost.tray",
           "order": [
             "chrome_status_icon_1",
             "hex"
           ],
-          "showTrayIcons": true,
           "pinned": [
             "hex"
-          ]
+          ],
+          "showTrayIcons": true
         },
         {
           "id": "ghost.cloudflare"
@@ -42,24 +59,24 @@
           "id": "ghost.ai-usage",
           "assignments": {
             "agy": "hidden",
-            "deepseek": "hidden",
-            "fireworks": "apis",
+            "claude-api": "hidden",
             "copilot": "hidden",
+            "deepseek": "hidden",
+            "devin": "hidden",
+            "fireworks": "apis",
             "hermes": "hidden",
             "kimchi": "hidden",
             "kimi": "hidden",
             "local": "hidden",
             "minimax": "hidden",
-            "vibe": "hidden",
             "muse": "hidden",
             "ollama": "hidden",
+            "openai-api": "hidden",
+            "opencode": "apis",
             "qwen": "hidden",
             "synthetic": "hidden",
-            "zai": "hidden",
-            "devin": "hidden",
-            "claude-api": "hidden",
-            "openai-api": "hidden",
-            "opencode": "hidden"
+            "vibe": "hidden",
+            "zai": "hidden"
           }
         },
         {
@@ -67,9 +84,6 @@
           "starred": [
             "d1:522bc885-229c-4a07-aecb-d28ee387297b"
           ]
-        },
-        {
-          "id": "crmne.hyprmoncfg"
         },
         {
           "id": "djjeane.docker-monitor"
@@ -91,22 +105,6 @@
         },
         {
           "id": "omarchy.notifications"
-        }
-      ],
-      "centerBegin": [
-        {
-          "id": "ghost.indicators"
-        }
-      ],
-      "centerEnd": [
-        {
-          "id": "omarchy.system-update"
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "local.timer"
         }
       ],
       "tray": [
@@ -138,8 +136,18 @@
         }
       ]
     },
-    "position": "top",
-    "transparent": false
+    "position": "top"
+  },
+  "dock": {
+    "pinned": [
+      "io.github.lgse.Strata",
+      "com.mitchellh.ghostty",
+      "helium",
+      "linear",
+      "signal",
+      "vesktop",
+      "omawrite"
+    ]
   },
   "idle": {
     "lock": 902,
@@ -151,9 +159,6 @@
     },
     {
       "id": "nosignal.quattrolitaire"
-    },
-    {
-      "id": "grigorip.linear"
     },
     {
       "id": "omakade.guide"

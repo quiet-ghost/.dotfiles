@@ -1,5 +1,5 @@
 ---
-model: opencode/kimi-k2.5
+model: console-cerebras/gpt-oss-120b
 reasoningEffort: medium
 description: use this when writing comments in programs
 ---

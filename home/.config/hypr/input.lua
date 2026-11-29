@@ -3,7 +3,7 @@ hl.config({
     kb_layout = "programmer,us",
     kb_options = "ctrl:nocaps",
     repeat_rate = 40,
-    repeat_delay = 600,
+    repeat_delay = 250,
     numlock_by_default = true,
     touchpad = {
       natural_scroll = true,

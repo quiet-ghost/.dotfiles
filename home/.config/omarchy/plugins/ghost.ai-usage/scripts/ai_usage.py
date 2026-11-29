@@ -588,6 +588,41 @@ def opencode_db() -> Path:
     return expand("~/.local/share/opencode/opencode.db")
 
 
+def opencode_key(*integrations: str) -> str:
+    """API key OpenCode stored for a provider.
+
+    OpenCode v2 keeps logins in the `credential` table of opencode.db; older
+    versions used auth.json, which is checked as a fallback.
+    """
+    try:
+        conn = sqlite3.connect(f"file:{opencode_db()}?mode=ro", uri=True, timeout=2)
+        try:
+            for name in integrations:
+                rows = conn.execute(
+                    "SELECT value FROM credential WHERE integration_id = ?"
+                    " ORDER BY active = 1 DESC, time_updated DESC",
+                    (name,),
+                ).fetchall()
+                for (value,) in rows:
+                    try:
+                        entry = json.loads(value)
+                    except (TypeError, json.JSONDecodeError):
+                        continue
+                    if isinstance(entry, dict) and str(entry.get("key") or "").strip():
+                        return str(entry["key"]).strip()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        pass
+    auth = read_json(expand("~/.local/share/opencode/auth.json"))
+    if isinstance(auth, dict):
+        for name in integrations:
+            entry = auth.get(name)
+            if isinstance(entry, dict) and str(entry.get("key") or "").strip():
+                return str(entry["key"]).strip()
+    return ""
+
+
 def opencode_session_table(conn: sqlite3.Connection) -> str:
     names = {
         str(row[0])
@@ -954,27 +989,24 @@ def fetch_grok_limits() -> tuple[list[dict[str, Any]], str, str, str]:
 
 
 def fetch_opencode_go() -> tuple[list[dict[str, Any]], str, str]:
-    auth = read_json(expand("~/.local/share/opencode/auth.json"))
-    key = ""
-    if isinstance(auth, dict):
-        for name in ("opencode-go", "opencode"):
-            entry = auth.get(name)
-            if isinstance(entry, dict) and str(entry.get("key") or "").strip():
-                key = str(entry.get("key")).strip()
-                break
+    key = opencode_key("opencode-go", "opencode")
     if not key:
         return [], "OpenCode key missing", "Connect OpenCode Zen / Go in `opencode`."
     status, payload, _headers = http_json(
         "https://opencode.ai/zen/go/v1/usage",
         {"Authorization": f"Bearer {key}"},
     )
-    if status == 403:
+    if status in (401, 403):
         error = payload.get("error") if isinstance(payload, dict) else {}
         message = ""
+        code = ""
         if isinstance(error, dict):
             message = str(error.get("message") or "")
-        if "subscription" in message.lower():
+            code = str(error.get("code") or "")
+        if status == 403 and "subscription" in message.lower():
             return [], "", "No Go plan on this key. Zen wallet has no public balance API yet."
+        if code == "api_key_expired":
+            return [], "OpenCode key expired", "Create a new key at opencode.ai/console, then run `opencode auth login`."
         return [], "OpenCode Go unavailable", message or "Go usage was rejected."
     if status != 200 or not isinstance(payload, dict):
         return [], "OpenCode Go unavailable", "Could not reach /zen/go/v1/usage."
@@ -1131,11 +1163,7 @@ def fetch_openrouter() -> tuple[dict[str, Any] | None, list[dict[str, Any]], str
     )
     key = secret("OPENROUTER_API_KEY", "openrouterApiKey", "OPENROUTER_API_KEY")
     if not key:
-        auth = read_json(expand("~/.local/share/opencode/auth.json"))
-        if isinstance(auth, dict):
-            entry = auth.get("openrouter")
-            if isinstance(entry, dict) and str(entry.get("key") or "").strip():
-                key = str(entry.get("key")).strip()
+        key = opencode_key("openrouter")
 
     if not management and not key:
         return (
@@ -1474,9 +1502,7 @@ def fetch_cerebras() -> tuple[str, str]:
     """Check the key. Cerebras has no API for balance or spend, only its console."""
     key = secret("CEREBRAS_API_KEY", "cerebrasApiKey", "CEREBRAS_API_KEY")
     if not key:
-        auth = read_json(expand("~/.local/share/opencode/auth.json"))
-        entry = auth.get("cerebras") if isinstance(auth, dict) else None
-        key = str(entry.get("key") or "").strip() if isinstance(entry, dict) else ""
+        key = opencode_key("cerebras")
     if not key:
         return (
             "Cerebras key missing",

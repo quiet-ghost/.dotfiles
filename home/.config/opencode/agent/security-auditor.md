@@ -1,6 +1,9 @@
 ---
 description: Performs security audits and identifies vulnerabilities
 mode: subagent
+model: claude-agent/fable
+variant: high
+
 tools:
   write: false
   edit: false

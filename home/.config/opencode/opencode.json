@@ -2,6 +2,13 @@
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "build",
   "provider": {
+    "claude-agent": {
+      "models": {
+        "fable": { "limit": { "context": 1000000 } },
+        "claude-fable-5-1": { "limit": { "context": 1000000 } },
+        "claude-fable-5": { "limit": { "context": 1000000 } }
+      }
+    },
     "openai": {
       "models": {
         "gpt-6.1-sol": {
@@ -142,12 +149,17 @@
   },
   "permission": {
     "external_directory": {
-      "*": "ask",
+      "*": "allow",
       "~/.config/opencode/**": "allow",
       "~/.dotfiles/**": "allow",
       "~/Code/**": "allow",
       "~/.plannotator/**": "allow",
-      "~/.local/share/opencode/mcp-auth.json": "deny"
+      "~/.local/share/opencode/mcp-auth.json": "deny",
+      "~/.local/share/opencode/auth.json": "deny",
+      "~/.local/share/opencode/opencode.db*": "deny",
+      "~/.ssh/**": "deny",
+      "~/.gnupg/**": "deny",
+      "~/.env.private": "deny"
     },
     "read": {
       "*": "allow",
@@ -156,7 +168,12 @@
       "*.envrc": "deny",
       "secrets/*": "deny",
       ".dev.vars": "ask",
-      "~/.local/share/opencode/mcp-auth.json": "deny"
+      "~/.local/share/opencode/mcp-auth.json": "deny",
+      "~/.local/share/opencode/auth.json": "deny",
+      "~/.local/share/opencode/opencode.db*": "deny",
+      "~/.ssh/**": "deny",
+      "~/.gnupg/**": "deny",
+      "~/.env.private": "deny"
     },
     "bash": {
       "*": "ask",
@@ -262,16 +279,14 @@
       "zoxide *": "allow"
     },
     "edit": "allow",
-    "webfetch": "ask"
+    "webfetch": "allow"
   },
   "plugins": [
     {
       "package": "@plannotator/opencode@latest",
       "options": {
         "workflow": "plan-agent",
-        "planningAgents": [
-          "plan"
-        ]
+        "planningAgents": ["plan"]
       }
     },
     "opencode-mobile-notifications"
@@ -332,6 +347,11 @@
         "command": ["npx", "-y", "@dmmulroy/overseer", "mcp"],
         "disabled": true
       },
+      "sentry": {
+        "type": "local",
+        "command": ["sentry", "mcp"],
+        "disabled": false
+      },
       "linear": {
         "type": "remote",
         "url": "https://mcp.linear.app/mcp",
@@ -343,7 +363,7 @@
         "command": [
           "/bin/sh",
           "-c",
-          "GITHUB_PERSONAL_ACCESS_TOKEN=$(/home/ghost/.local/bin/gh auth token --hostname github.com) || exit; export GITHUB_PERSONAL_ACCESS_TOKEN; exec /home/ghost/.local/share/mise/installs/github-github-github-mcp-server/latest/github-mcp-server stdio"
+          "GITHUB_PERSONAL_ACCESS_TOKEN=$(/usr/bin/gh auth token --hostname github.com) || exit; export GITHUB_PERSONAL_ACCESS_TOKEN; exec /home/ghost/.local/share/mise/installs/github-github-github-mcp-server/latest/github-mcp-server stdio"
         ],
         "disabled": false
       },
@@ -358,6 +378,19 @@
         "url": "https://mcp.stripe.com",
         "disabled": false,
         "oauth": {}
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.86",
+          "--browser",
+          "chromium",
+          "--executable-path",
+          "/usr/bin/chromium"
+        ],
+        "disabled": false
       }
     }
   },

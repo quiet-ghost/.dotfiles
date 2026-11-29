@@ -1,0 +1,9 @@
+[Unit]
+Description=Add new AppImages to the app launcher
+
+[Path]
+PathChanged=%h/Applications
+Unit=appimage-sync.service
+
+[Install]
+WantedBy=default.target

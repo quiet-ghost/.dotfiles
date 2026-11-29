@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync AppImages into the app launcher
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/appimage-sync
+
+[Install]
+WantedBy=default.target

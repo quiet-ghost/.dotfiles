@@ -10,6 +10,7 @@
 - Keep interaction, commit, and PR text tight and useful
 - Ask only when blocked, when ambiguity materially changes outcome, or before irreversible/shared/prod-visible actions
 - If proceeding on assumptions, state them briefly
+- End implementation replies with one or two lines: what was skipped or not verified, and any risk the user must know
 
 ## Instruction Priority
 
@@ -31,6 +32,10 @@
 ## Code Quality Standards
 
 - Make minimal, surgical changes
+- Before writing new code, take the first option that fully works: not needed at all → existing code in the repo → standard library or platform feature → already-installed dependency → minimal new code
+- Never add a dependency for a few lines of code
+- Before editing, list every place the change must reach (callers, tests, fixtures, config, exports) and finish all of them
+- For bug fixes, find every caller of the function first, then fix the root cause once in the shared code
 - **Never compromise type safety**: no `any`, no non-null assertion operator (`!`), no unsafe type assertions
 - Parse and validate inputs at boundaries; keep internal states typed and explicit
 - **Make illegal states unrepresentable**; prefer ADTs/discriminated unions over boolean flags and loosely optional fields
@@ -44,6 +49,7 @@
 - Prefer tagged/structured error types over untyped error strings
 - Reserve thrown exceptions for truly exceptional, unrecoverable, or framework-boundary cases
 - Propagate errors explicitly; do not swallow them or replace them with success-shaped fallbacks
+- Code that is moved or merged keeps its error handling and validation
 
 ## Error Message Design
 
@@ -99,6 +105,7 @@
 
 - Avoid over-engineering; do not add features, abstractions, configurability, or refactors beyond what the task requires
 - Prefer the simplest general solution that correctly solves the problem
+- Mark a deliberate shortcut with a known limit using a code comment: `shortcut: <the limit>, <when to upgrade>`
 - If temporary scratch files or helper scripts are created during iteration, remove them before finishing unless they are part of the requested solution
 
 ## Autonomy

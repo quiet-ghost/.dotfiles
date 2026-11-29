@@ -52,6 +52,7 @@
 *.log
 /home/.local/state/ghostchat/session.json
 /home/.config/herdr/session*.json
+/home/.config/herdr/session-snapshots/
 /home/.config/herdr/plugins.json
 /home/.config/herdr/release-notes.json
 /home/.config/herdr/.plugins.lock
@@ -81,6 +82,7 @@
 **/*HANDOFF*.md
 
 # Third-party plugin checkouts not pinned as submodules
+/home/.config/omarchy/plugins/apurva.notifications/
 /home/.config/omarchy/plugins/coinbase/
 /home/.config/omarchy/plugins/mdick.cloudflare/
 /home/.config/omarchy/plugins/ryrobes.hazel/
@@ -88,7 +90,10 @@
 
 # Symlinks into machine-local system packages
 /home/.config/omarchy/plugins/omakade.guide
+/home/.config/omarchy/plugins/io.voxtype.settings
+/home/.config/omarchy/plugins/superwhisper-panel
 /home/.pi/agent/skills/omarchy-app
+/home/.pi/agent/skills/superwhisper
 
 # Backups and sync-conflict artifacts
 /.backup/

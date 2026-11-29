@@ -6,6 +6,7 @@ local uv = vim.uv or vim.loop
 -- Compiler configuration
 local config = {
   cpp_standard = "c++20",
+  c_standard = "c17",
   optimization = "-O0",
   debug_symbols = "-g3",
   warnings = "-Wall -Wextra -Wno-unused-parameter",
@@ -22,6 +23,7 @@ local config = {
     gui = "gui: %s",
     make = "make: %s",
     single_file = "cpp: %s",
+    single_file_c = "c: %s",
   },
 }
 
@@ -78,9 +80,22 @@ local function file_has_main(path)
   return false
 end
 
-local function find_main_sources(dir)
+local source_exts = {
+  c = { ".c" },
+  cpp = { ".cpp", ".cc", ".cxx" },
+}
+
+local function detect_language(path)
+  if vim.bo.filetype == "c" or path:match("%.c$") then
+    return "c"
+  end
+  return "cpp"
+end
+
+local function find_main_sources(dir, lang)
   local files = {}
-  for _, pattern in ipairs({ "*.cpp", "*.cc", "*.cxx" }) do
+  for _, ext in ipairs(source_exts[lang]) do
+    local pattern = "*" .. ext
     local matched = vim.fn.globpath(dir, pattern, false, true)
     for _, file in ipairs(matched) do
       if file_has_main(file) then
@@ -91,7 +106,7 @@ local function find_main_sources(dir)
   return files
 end
 
-local function collect_linked_sources(entry_file)
+local function collect_linked_sources(entry_file, lang)
   local dir = vim.fn.fnamemodify(entry_file, ":h")
   local project_root = vim.fn.getcwd()
   local source_set = {}
@@ -135,7 +150,7 @@ local function collect_linked_sources(entry_file)
 
     for _, stem in ipairs(stems) do
       for _, search_dir in ipairs(search_dirs) do
-        for _, ext in ipairs({ ".cpp", ".cc", ".cxx" }) do
+        for _, ext in ipairs(source_exts[lang]) do
           local candidate = vim.fn.fnamemodify(search_dir .. "/" .. stem .. ext, ":p")
           if vim.fn.filereadable(candidate) == 1 then
             add_source(candidate)
@@ -162,14 +177,14 @@ local function collect_linked_sources(entry_file)
 end
 
 -- Detect available compiler
-local function detect_compiler()
-  if vim.fn.executable("clang++") == 1 then
-    return "clang++"
-  elseif vim.fn.executable("g++") == 1 then
-    return "g++"
-  else
-    error("No C++ compiler found (g++ or clang++)")
+local function detect_compiler(lang)
+  local candidates = lang == "c" and { "clang", "gcc" } or { "clang++", "g++" }
+  for _, compiler in ipairs(candidates) do
+    if vim.fn.executable(compiler) == 1 then
+      return compiler
+    end
   end
+  error(string.format("No %s compiler found (%s)", lang == "c" and "C" or "C++", table.concat(candidates, " or ")))
 end
 
 -- Detect build directory in current working directory
@@ -542,19 +557,20 @@ end
 -- Single file runner
 local function run_single_file()
   local file_info = get_current_file_info()
-  local compiler = detect_compiler()
+  local lang = detect_language(file_info.file)
+  local compiler = detect_compiler(lang)
   local cwd = vim.fn.getcwd()
 
   local entry_file = file_info.file
   if not file_has_main(entry_file) then
-    local mains = find_main_sources(file_info.dirname)
+    local mains = find_main_sources(file_info.dirname, lang)
 
     if #mains == 0 then
-      mains = find_main_sources(cwd .. "/src")
+      mains = find_main_sources(cwd .. "/src", lang)
     end
 
     if #mains == 0 then
-      mains = find_main_sources(cwd)
+      mains = find_main_sources(cwd, lang)
     end
 
     if #mains == 1 then
@@ -569,7 +585,7 @@ local function run_single_file()
     end
   end
 
-  local source_files = collect_linked_sources(entry_file)
+  local source_files = collect_linked_sources(entry_file, lang)
   
   -- Check if build directory exists in cwd
   local build_dir = detect_build_dir()
@@ -598,7 +614,7 @@ local function run_single_file()
   local compile_cmd = string.format(
     "%s -std=%s %s %s %s %s %s -o %s",
     compiler,
-    config.cpp_standard,
+    lang == "c" and config.c_standard or config.cpp_standard,
     config.optimization,
     config.debug_symbols,
     config.warnings,
@@ -610,10 +626,59 @@ local function run_single_file()
   local run_cmd = shell_quote(output)
   local full_cmd = compile_cmd .. " && " .. run_cmd
   
-  local title = string.format(config.title_formats.single_file, file_info.filename)
-  vim.notify(string.format("Compiling and running C++ file: %s", file_info.filename), vim.log.levels.INFO)
+  local title_format = lang == "c" and config.title_formats.single_file_c or config.title_formats.single_file
+  local title = string.format(title_format, file_info.filename)
+  vim.notify(
+    string.format("Compiling and running %s file: %s", lang == "c" and "C" or "C++", file_info.filename),
+    vim.log.levels.INFO
+  )
   
   run_in_split(full_cmd, config.pane_sizes.single_file, title)
+end
+
+-- Boot.dev lesson: a .c file in the buffer's dir includes "munit.h".
+local function is_bootdev_lesson(dir)
+  for _, file in ipairs(vim.fn.globpath(dir, "*.c", false, true)) do
+    local ok, lines = pcall(vim.fn.readfile, file)
+    if ok then
+      for _, line in ipairs(lines) do
+        if line:match('^%s*#%s*include%s*"munit%.h"') then
+          return true
+        end
+      end
+    end
+  end
+  return false
+end
+
+-- Prefer the course's own tools/bt (walking up), then bt on PATH.
+local function find_bootdev_runner(dir)
+  while dir ~= "" and dir ~= "/" do
+    local candidate = dir .. "/tools/bt"
+    if vim.fn.executable(candidate) == 1 then
+      return candidate
+    end
+    local parent = vim.fn.fnamemodify(dir, ":h")
+    if parent == dir then
+      break
+    end
+    dir = parent
+  end
+  local on_path = vim.fn.exepath("bt")
+  return on_path ~= "" and on_path or nil
+end
+
+local function run_bootdev_lesson(dir)
+  local runner = find_bootdev_runner(dir)
+  if not runner then
+    vim.notify(
+      "This looks like a Boot.dev lesson (includes munit.h) but no tools/bt runner was found above it or on PATH.",
+      vim.log.levels.ERROR
+    )
+    return
+  end
+  local title = string.format("boot.dev: %s", vim.fn.fnamemodify(dir, ":t"))
+  run_in_split(shell_quote(runner), config.pane_sizes.single_file, title, dir)
 end
 
 -- Main compile and run function
@@ -621,6 +686,12 @@ function M.compile_and_run()
   vim.cmd("write")
 
   if not mux.ensure() then
+    return
+  end
+
+  local buf_dir = vim.fn.expand("%:p:h")
+  if is_bootdev_lesson(buf_dir) then
+    run_bootdev_lesson(buf_dir)
     return
   end
 

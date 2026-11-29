@@ -45,7 +45,7 @@ return {
     local basename = vim.fs.basename(cwd)
     _99.setup({
       provider = _99.Providers.OpenCodeProvider,
-      model = "cerebras/gpt-oss-120b",
+      model = "console-cerebras/qwen-3.8-27b",
       logger = {
         level = _99.DEBUG,
         path = "/tmp/" .. basename .. ".99.debug",

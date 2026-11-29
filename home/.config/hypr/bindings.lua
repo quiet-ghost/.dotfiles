@@ -6,8 +6,10 @@ hl.unbind("SUPER + ALT + F")
 hl.unbind("SUPER + C")
 hl.unbind("SUPER + G")
 hl.unbind("SUPER + L")
+hl.unbind("SUPER + CTRL + L")
 hl.unbind("SUPER + X")
 hl.unbind("SUPER + T")
+hl.unbind("SUPER + SHIFT + T")
 hl.unbind("SUPER + SHIFT + SPACE")
 hl.unbind("SUPER + SPACE")
 hl.unbind("SUPER + ALT + SPACE")
@@ -42,9 +44,15 @@ o.bind("SUPER + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" 
 o.bind("SUPER + ALT + F", "Force full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + SHIFT + T", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
 o.bind("SUPER + L", "Lock system", "omarchy-system-lock")
+o.bind("SUPER + CTRL + L", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 -- Blank monitors without unplugging them; power buttons drop DisplayPort and
--- make Hyprland move workspaces. Any key or mouse movement wakes them.
-o.bind("SUPER + End", "Turn off monitors", hl.dsp.dpms({ action = "off" }))
+-- make Hyprland move workspaces. Any key or mouse movement wakes them, so wait
+-- a second for the shortcut's own keys to be released first.
+o.bind("SUPER + SHIFT + L", "Turn off monitors", function()
+	hl.timer(function()
+		hl.dispatch(hl.dsp.dpms({ action = "off" }))
+	end, { type = "oneshot", timeout = 1000 })
+end)
 
 o.bind("ALT + SPACE", "omacast launcher", hl.dsp.global("omacast:toggle"))
 o.bind("F10", "Hex dictation (hold)", "hex dictation start")
@@ -74,6 +82,12 @@ end
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
-  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+	o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+	o.bind_hold(
+		"F9",
+		"Start dictation (push-to-talk)",
+		"omarchy-dictation start",
+		"Stop dictation (push-to-talk)",
+		"omarchy-dictation stop"
+	)
 end

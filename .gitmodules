@@ -78,9 +78,9 @@
 	path = home/.config/omarchy/plugins/chyld.mise-radar
 	url = https://github.com/chyld/omarchy-mise-radar.git
 
-[submodule "omarchy-linear"]
-	path = home/.config/omarchy/plugins/grigorip.linear
-	url = https://github.com/PanchTime/linear-widget.git
+[submodule "omarchy-dev-git"]
+	path = home/.config/omarchy/plugins/dev.git
+	url = https://github.com/ariadev/omarchy-dev-git.git
 
 [submodule "omarchy-syncthing"]
 	path = home/.config/omarchy/plugins/io.github.ilyazar.syncthing

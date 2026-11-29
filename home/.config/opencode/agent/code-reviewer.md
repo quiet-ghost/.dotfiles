@@ -1,7 +1,7 @@
 ---
 description: Reviews code for quality, bugs, security, and best practices
 mode: subagent
-model: openai/gpt-5.6-terra
+model: claude-agent/fable
 reasoningEffort: medium
 temperature: 0.1
 tools:

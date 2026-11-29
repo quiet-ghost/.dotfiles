@@ -10,7 +10,7 @@ mkdir -p "$runtime_dir"
 exec 9>"$runtime_dir/omarchy-idle-policy.lock"
 flock -n 9 || exit 0
 
-if ! compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
+if ! omarchy-hw-laptop; then
   omarchy-toggle-idle stay-awake >/dev/null
   exit 0
 fi

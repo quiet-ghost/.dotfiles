@@ -8,8 +8,6 @@ path=(
   "$HOME/dev/tools/project-bootstrap/bin"
   "$HOME/usr/bin"
   "$HOME/go/bin"
-  "$HOME/dev/school/Boot/Course 2 Linux/worldbanc/private/bin"
-  "$HOME/.lmstudio/bin"
   $path
 )
 
@@ -196,3 +194,6 @@ source "$HOME/.aliases.zsh"
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 
 typeset -U path PATH
+
+# sentry
+fpath=("$HOME/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi

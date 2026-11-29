@@ -3,10 +3,8 @@
   "defaultModel": "gpt-6-astra",
   "defaultThinkingLevel": "medium",
   "enabledModels": [
-    "xai/grok-4.7",
-    "openai-codex/gpt-6.1-sol",
-    "openai-codex/gpt-6-astra",
-    "cerebras/gpt-oss-120b"
+    "cerebras/gpt-oss-120b",
+    "cerebras/qwen-3.8-27b"
   ],
   "theme": "dark",
   "npmCommand": [
@@ -17,9 +15,13 @@
     "npm:pi-mcp-adapter@2.21.2",
     "npm:pi-web-access"
   ],
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.7.0",
   "outputPad": 0,
   "treeFilterMode": "default",
   "hideThinkingBlock": true,
-  "deviceId": "c8f1aab9-cabf-4d09-9519-a5626bfc730f"
+  "deviceId": "c8f1aab9-cabf-4d09-9519-a5626bfc730f",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-mcp-adapter@2.21.2\",\"scope\":\"user\"}": "2.21.2",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.19.0"
+  }
 }

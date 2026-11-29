@@ -1,5 +1,5 @@
 ---
-model: openai/gpt-5.6-luna
+model: opencode/gemini-4-neon
 reasoningEffort: medium
 description: ALWAYS use this when writing docs
 ---

@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# Put every AppImage in ~/Applications into the app launcher.
+#
+# - Creates a launcher entry + icon (taken from inside the AppImage) for each
+#   AppImage in ~/Applications. Newer builds of the same app replace the entry.
+# - Removes entries whose AppImage was deleted.
+#
+# AppImages are never executed here: their embedded squashfs is read with
+# unsquashfs (pacman -S squashfs-tools). Downloads are not picked up
+# automatically; move an AppImage into ~/Applications yourself to trust it.
+#
+# Triggered automatically by appimage-sync.path; safe to run by hand.
+set -euo pipefail
+shopt -s nullglob nocaseglob
+
+APPS_DIR="$HOME/Applications"
+DESKTOP_DIR="$HOME/.local/share/applications"
+ICON_ROOT="$HOME/.local/share/icons/hicolor"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/appimage-sync"
+PREFIX="appimage-"
+MARKER="X-AppImage-Sync-Source"
+
+mkdir -p "$APPS_DIR" "$DESKTOP_DIR" "$CACHE_DIR"
+
+log() { printf 'appimage-sync: %s\n' "$*" >&2; }
+
+if ! command -v unsquashfs >/dev/null; then
+  log "unsquashfs not found; no launcher entries were changed. Install it with: sudo pacman -S squashfs-tools"
+  exit 1
+fi
+
+is_appimage() { [[ -f $1 && -s $1 && "$(head -c 11 "$1" | tail -c 3 | od -An -tx1 | tr -d ' ')" == 414902 ]]; }
+
+# Byte offset of the squashfs image appended to the AppImage's ELF runtime:
+# the end of the ELF section header table. Assumes a little-endian host and image.
+squashfs_offset() {
+  local img=$1 class shoff shentsize shnum off
+  class=$(od -An -tu1 -j4 -N1 "$img" | tr -d ' ')
+  case $class in
+    1) shoff=$(od -An -tu4 -j32 -N4 "$img"); shentsize=$(od -An -tu2 -j46 -N2 "$img"); shnum=$(od -An -tu2 -j48 -N2 "$img") ;;
+    2) shoff=$(od -An -tu8 -j40 -N8 "$img"); shentsize=$(od -An -tu2 -j58 -N2 "$img"); shnum=$(od -An -tu2 -j60 -N2 "$img") ;;
+    *) return 1 ;;
+  esac
+  off=$((shoff + shentsize * shnum))
+  [[ "$(od -An -c -j"$off" -N4 "$img" | tr -d ' ')" == hsqs ]] || return 1
+  printf '%s\n' "$off"
+}
+
+# Extract paths from the AppImage's squashfs into $work/squashfs-root.
+unsquash() {
+  local img=$1 off=$2 work=$3
+  shift 3
+  unsquashfs -no-xattrs -f -o "$off" -d "$work/squashfs-root" "$img" "$@" >/dev/null 2>&1
+}
+
+# Extract one path from an AppImage, following symlinks inside it.
+# Prints the extracted regular file, or fails.
+extract() {
+  local img=$1 off=$2 path=$3 work=$4 p t _
+  for _ in 1 2 3 4 5 6; do
+    unsquash "$img" "$off" "$work" "$path" || return 1
+    p="$work/squashfs-root/$path"
+    if [[ -L $p ]]; then
+      t=$(readlink "$p")
+      [[ $t == /* ]] && return 1
+      path=$(realpath -m --relative-to="$work/squashfs-root" "$(dirname "$p")/$t")
+      [[ $path == ..* ]] && return 1
+    elif [[ -f $p ]]; then
+      printf '%s\n' "$p"
+      return 0
+    else
+      return 1
+    fi
+  done
+  return 1
+}
+
+desktop_value() { sed -n "/^\[Desktop Entry\]/,/^\[/{s/^$2=//p}" "$1" | head -n1; }
+
+slug() { tr '[:upper:]' '[:lower:]' <<<"$1" | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'; }
+
+# Fill the per-AppImage cache: id, app.desktop, icon.<ext>, icon-path.
+inspect() {
+  local img=$1 cache=$2 work off desktop icon_name icon_file id
+  off=$(squashfs_offset "$img") || return 1
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' RETURN
+  rm -rf "$cache" && mkdir -p "$cache"
+
+  desktop=""
+  unsquash "$img" "$off" "$work" '*.desktop' || true
+  for d in "$work"/squashfs-root/*.desktop; do
+    desktop=$(extract "$img" "$off" "${d#"$work/squashfs-root/"}" "$work") && break
+  done
+
+  if [[ -n $desktop ]]; then
+    cp "$desktop" "$cache/app.desktop"
+    id=$(basename "$desktop" .desktop)
+    icon_name=$(desktop_value "$desktop" Icon)
+  else
+    # No embedded entry: build a minimal one from the file name.
+    id=$(slug "$(basename "$img" | sed -E 's/\.appimage$//I; s/[-_.]v?[0-9].*$//')")
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec=AppRun %%U\nTerminal=false\n' \
+      "$(basename "$img" | sed -E 's/\.appimage$//I')" >"$cache/app.desktop"
+    icon_name=""
+  fi
+
+  icon_file=""
+  for cand in "$icon_name.png" "$icon_name.svg" .DirIcon; do
+    [[ $cand == .png || $cand == .svg ]] && continue
+    icon_file=$(extract "$img" "$off" "$cand" "$work") && break
+  done
+  if [[ -n $icon_file ]]; then
+    local ext=png
+    file -b --mime-type "$icon_file" | grep -q svg && ext=svg
+    cp "$icon_file" "$cache/icon.$ext"
+  fi
+
+  printf '%s\n' "$id" >"$cache/id"
+}
+
+# 2. Inspect each AppImage (cached until the file changes). Oldest first,
+#    so the newest build of an app wins the entry.
+declare -A winner=()
+declare -A keep_cache=()
+while IFS= read -r -d '' img; do
+  # The path is written into sed replacements and a quoted desktop Exec=.
+  if [[ ! $(basename "$img") =~ ^[[:alnum:]\ ._+-]+$ ]]; then
+    log "skipped $img: rename it to use only letters, digits, spaces and ._+-"
+    continue
+  fi
+  is_appimage "$img" || { log "skipped $img: not an AppImage (missing AI\\x02 magic)"; continue; }
+  # Already has a hand-made launcher entry: leave it alone.
+  if grep -lF -- "$img" "$DESKTOP_DIR"/*.desktop 2>/dev/null | grep -vq "/$PREFIX"; then
+    continue
+  fi
+  chmod +x -- "$img"
+  key=$(printf '%s' "$img" | sha1sum | cut -c1-16)
+  cache="$CACHE_DIR/$key"
+  keep_cache[$key]=1
+  if [[ ! -f $cache/id || $img -nt $cache/id ]]; then
+    log "inspecting $(basename "$img")"
+    inspect "$img" "$cache" || { log "could not read $img; is it a type-2 AppImage?"; continue; }
+  fi
+  winner[$(<"$cache/id")]="$img|$cache"
+done < <(find "$APPS_DIR" -maxdepth 1 -type f -iname '*.appimage' -printf '%T@ %p\0' | sort -zn | sed -z 's/^[^ ]* //')
+
+# 3. Write launcher entries.
+changed=0
+declare -A keep_entry=()
+for id in "${!winner[@]}"; do
+  img=${winner[$id]%%|*}
+  cache=${winner[$id]#*|}
+  name="$PREFIX$(slug "$id")"
+  keep_entry[$name]=1
+  out="$DESKTOP_DIR/$name.desktop"
+
+  icon_line=""
+  for f in "$cache"/icon.*; do
+    ext=${f##*.}
+    if [[ $ext == svg ]]; then dir="$ICON_ROOT/scalable/apps"; else dir="$ICON_ROOT/512x512/apps"; fi
+    mkdir -p "$dir"
+    if ! cmp -s "$f" "$dir/$name.$ext"; then cp "$f" "$dir/$name.$ext"; changed=1; fi
+    icon_line="Icon=$name"
+  done
+
+  quoted="\"$img\""
+  new=$(
+    sed -E \
+      -e '/^(TryExec|X-AppImage-[^=]*|'"$MARKER"')[[:space:]]*=/d' \
+      -e "s|^Exec[[:space:]]*=[[:space:]]*[^ ]*|Exec=$quoted|" \
+      "$cache/app.desktop" |
+      if [[ -n $icon_line ]]; then sed -E "s|^Icon=.*|$icon_line|"; else cat; fi |
+      sed "0,/^\[Desktop Entry\]/s||[Desktop Entry]\n$MARKER=$img|"
+  )
+  # Embedded entry had no Icon= line: add one.
+  if [[ -n $icon_line ]] && ! grep -q '^Icon=' <<<"$new"; then
+    new=$(sed "0,/^\[Desktop Entry\]/s||[Desktop Entry]\n$icon_line|" <<<"$new")
+  fi
+
+  if [[ ! -f $out ]] || [[ "$(<"$out")" != "$new" ]]; then
+    printf '%s\n' "$new" >"$out"
+    log "updated $out -> $(basename "$img")"
+    changed=1
+  fi
+done
+
+# 4. Remove entries, icons and cache for AppImages that are gone.
+for out in "$DESKTOP_DIR/$PREFIX"*.desktop; do
+  name=$(basename "$out" .desktop)
+  [[ -n ${keep_entry[$name]:-} ]] && continue
+  grep -q "^$MARKER=" "$out" || continue
+  rm -f -- "$out" "$ICON_ROOT"/*/apps/"$name".{png,svg}
+  log "removed $out"
+  changed=1
+done
+for cache in "$CACHE_DIR"/*/; do
+  key=$(basename "$cache")
+  [[ -n ${keep_cache[$key]:-} ]] || rm -rf -- "$cache"
+done
+
+if ((changed)); then
+  gtk-update-icon-cache -q "$ICON_ROOT" 2>/dev/null || true
+  update-desktop-database -q "$DESKTOP_DIR" 2>/dev/null || true
+fi
