@@ -1,23 +1,23 @@
 # OpenCode 2
 
-One global setup lives here. `oc` / `opencode` launch Omarchy's Mise-managed
-`opencode` tool (`/etc/mise/conf.d/omarchy-tools.toml`). Do not also declare
-`npm:@opencode/cli` in the user Mise config: it installs a second copy that
-shadows this one on `PATH`.
+One global setup lives here. `oc` / `opencode` launch Omarchy's `opencode`
+package (`/usr/bin/opencode`). Mise is for runtimes only: do not declare
+`opencode` or `npm:@opencode/cli` in a Mise config. It installs a second copy
+that shadows the package on `PATH`.
 
-`opencode2` remains the native executable name. There is no isolated launcher.
+The command is `opencode`; the package has no `opencode2`. There is no isolated
+launcher.
 
 ## Updates
 
-Mise auto-updates the tool every 4 hours when it runs. `mup` runs Mise upgrades
-and `opencode-update`. Both skip Mise's 1-hour version cache. `opencode-update`
-upgrades the tool, verifies the installed binary's version, and updates package
-plugins. It does not deliberately restart the shared service. When active
-sessions can be interrupted:
+`omarchy update` upgrades the CLI with the other system packages; the package
+turns off OpenCode's own updater. `mup` runs Mise upgrades and
+`opencode-update`, which only updates package plugins. Neither restarts the
+shared service. When active sessions can be interrupted:
 
 ```sh
-opencode2 service restart
-opencode2 api get /api/health
+opencode service restart
+opencode api get /api/health
 ```
 
 Local plugin dependencies use npm and `package-lock.json`. The plugin API is
@@ -49,6 +49,6 @@ Do not copy them into this directory or publish them.
 npm ci --ignore-scripts
 npm run check
 npm test
-opencode2 plugin list
-opencode2 mcp list
+opencode plugin list
+opencode mcp list
 ```

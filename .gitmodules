@@ -95,3 +95,9 @@
 [submodule "omarchy-logitech"]
 	path = home/.config/omarchy/plugins/io.github.rvcabc.logitech
 	url = https://github.com/rvcabc/omarchy-logitech.git
+[submodule "omarchy-protonpass"]
+	path = home/.config/omarchy/plugins/josh2c.protonpass
+	url = https://github.com/josh2c/omarchy-protonpass.git
+[submodule "omarchy-proton-authenticator"]
+	path = home/.config/omarchy/plugins/io.github.mapski.proton-authenticator
+	url = https://github.com/mapski/omarchy.proton.auth.git-plugin.git

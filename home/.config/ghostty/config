@@ -4,9 +4,12 @@ cursor-color = #ffffff
 cursor-text = #191724
 
 # Font
-font-family = "CaskaydiaCove Nerd Font"
+font-family = "OpenMono Kinky"
 font-size = 14
-font-feature = +calt
+font-style = SemiBold
+font-style-italic = SemiBold Italic
+font-style-bold = ExtraBold
+font-style-bold-italic = ExtraBold Italic
 
 # Window — tight padding so herdr/tmux fill the surface
 window-padding-x = 0

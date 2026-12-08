@@ -59,7 +59,7 @@ Arch Linux + Omarchy via GNU Stow. Zsh + Neovim + Hyprland + Herdr + OpenCode + 
 | Herdr keys / UI | `home/.config/herdr/config.toml` |
 | Herdr scripts / popups | `home/.config/herdr/scripts/` |
 | OpenCode start | `home/.config/opencode/opencode.json` |
-| OpenCode agent / command | `home/.config/opencode/agent/`, `command/` |
+| OpenCode agent / command | `home/.config/opencode/agent/`, `commands/` |
 | OpenCode plugin | `home/.config/opencode/plugins/` (V2 only; helpers in `lib/`, CLI hooks in `plugins/tui/`) |
 | OpenCode identity | `home/.config/opencode/AGENTS.md` |
 | Skill | `home/.agents/skills/<name>/SKILL.md` |

@@ -92,7 +92,9 @@
 /home/.config/omarchy/plugins/omakade.guide
 /home/.config/omarchy/plugins/io.voxtype.settings
 /home/.config/omarchy/plugins/superwhisper-panel
-/home/.pi/agent/skills/omarchy-app
+/home/.pi/agent/extensions/omarchy
+/home/.pi/agent/skills/omarchy
+/home/.pi/agent/skills/omarchy-*
 /home/.pi/agent/skills/superwhisper
 
 # Backups and sync-conflict artifacts

@@ -1,4 +1,6 @@
 {
+  "collapseChangelog": true,
+  "quietStartup": true,
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6-astra",
   "defaultThinkingLevel": "medium",
@@ -15,7 +17,10 @@
     "npm:pi-mcp-adapter@2.21.2",
     "npm:pi-web-access"
   ],
-  "lastChangelogVersion": "1.7.0",
+  "extensions": [
+    "-extensions/omarchy/extensions/web-search.ts"
+  ],
+  "lastChangelogVersion": "1.8.0",
   "outputPad": 0,
   "treeFilterMode": "default",
   "hideThinkingBlock": true,

@@ -15,27 +15,18 @@ const updater = resolve(
   "../../../.local/bin/opencode-update",
 );
 
-function runUpdate(
-  options: { installFails?: boolean; mismatch?: boolean } = {},
-) {
+function runUpdate(options: { pluginUpdateFails?: boolean } = {}) {
   const root = mkdtempSync(join(tmpdir(), "opencode-update-test-"));
   const bin = join(root, "bin");
   mkdirSync(bin);
   const scripts = {
     mise: `#!/bin/bash
 printf 'mise %s\\n' "$*" >> "$OC_UPDATE_TEST_ROOT/trace"
-if [[ $1 == where ]]; then printf '%s\\n' "$OC_UPDATE_TEST_ROOT/install"; fi
-if [[ $1 == upgrade && $OC_UPDATE_TEST_FAIL == 1 ]]; then exit 17; fi
-if [[ $1 == upgrade ]]; then printf 'version cache %s\\n' "\${MISE_FETCH_REMOTE_VERSIONS_CACHE:-unset}" >> "$OC_UPDATE_TEST_ROOT/trace"; fi
-if [[ $1 == exec ]]; then shift 3; exec "$@"; fi
 `,
     opencode: `#!/bin/bash
 printf 'opencode %s\\n' "$*" >> "$OC_UPDATE_TEST_ROOT/trace"
-if [[ $1 == --version ]]; then
-  if [[ $OC_UPDATE_TEST_MISMATCH == 1 ]]; then echo 'opencode vwrong'; else echo 'opencode v2.0.2'; fi
-fi
+if [[ "$1 $2" == "plugin update" && $OC_UPDATE_TEST_FAIL == 1 ]]; then exit 17; fi
 `,
-    node: "#!/bin/bash\necho 2.0.2\n",
   };
   try {
     for (const [name, script] of Object.entries(scripts)) {
@@ -47,8 +38,7 @@ fi
         ...process.env,
         PATH: `${bin}:${process.env.PATH ?? "/usr/bin"}`,
         OC_UPDATE_TEST_ROOT: root,
-        OC_UPDATE_TEST_FAIL: options.installFails ? "1" : "0",
-        OC_UPDATE_TEST_MISMATCH: options.mismatch ? "1" : "0",
+        OC_UPDATE_TEST_FAIL: options.pluginUpdateFails ? "1" : "0",
         TMPDIR: root,
       },
     });
@@ -62,28 +52,16 @@ fi
   }
 }
 
-it("tracks stable and updates plugins after verifying the installed CLI", () => {
+it("updates package plugins and leaves the CLI to Omarchy's package", () => {
   const result = runUpdate();
   expect(result.status).toBe(0);
-  expect(result.trace).toMatch(/^mise upgrade opencode\n/);
-  expect(result.trace).toContain("opencode --version\nmise exec opencode -- opencode plugin update\nopencode plugin update\n");
-  expect(result.trace).not.toContain("service restart");
+  expect(result.trace).toBe("opencode plugin update\n");
+  expect(result.stdout).toContain("package plugins updated");
+  expect(result.stdout).toContain("omarchy update");
 });
 
-it("bypasses the Mise version cache so a new release is seen immediately", () => {
-  const result = runUpdate();
-  expect(result.trace).toContain("version cache 0s\n");
-});
-
-it("propagates installation failure without claiming success", () => {
-  const result = runUpdate({ installFails: true });
+it("propagates a plugin update failure without claiming success", () => {
+  const result = runUpdate({ pluginUpdateFails: true });
   expect(result.status).toBe(17);
-  expect(result.stdout).not.toContain("CLI and package plugins updated");
-});
-
-it("does not accept a mismatched platform binary", () => {
-  const result = runUpdate({ mismatch: true });
-  expect(result.status).toBe(1);
-  expect(result.trace).not.toContain("plugin update");
-  expect(result.stdout).not.toContain("CLI and package plugins updated");
+  expect(result.stdout).not.toContain("package plugins updated");
 });

@@ -42,12 +42,22 @@
           "id": "ghost.tray",
           "order": [
             "chrome_status_icon_1",
-            "hex"
+            "ly.anoma.inbox",
+            "hex",
+            "openrgb",
+            "Proton Mail Bridge"
           ],
-          "pinned": [
-            "hex"
-          ],
+          "pinned": [],
           "showTrayIcons": true
+        },
+        {
+          "id": "sportsbar"
+        },
+        {
+          "id": "io.github.mapski.proton-authenticator"
+        },
+        {
+          "id": "josh2c.protonpass"
         },
         {
           "id": "ghost.cloudflare"
@@ -60,7 +70,7 @@
           "assignments": {
             "agy": "hidden",
             "claude-api": "hidden",
-            "copilot": "hidden",
+            "copilot": "subs",
             "deepseek": "hidden",
             "devin": "hidden",
             "fireworks": "apis",
@@ -76,7 +86,9 @@
             "qwen": "hidden",
             "synthetic": "hidden",
             "vibe": "hidden",
-            "zai": "hidden"
+            "zai": "hidden",
+            "cursor": "subs",
+            "grokbot": "hidden"
           }
         },
         {
@@ -96,6 +108,9 @@
           "id": "stappmus.activity-monitor",
           "openExpanded": false,
           "samplingSpeed": "Efficient"
+        },
+        {
+          "id": "omarchy.mv7plus"
         },
         {
           "id": "omarchy.audio"
@@ -141,13 +156,16 @@
   "dock": {
     "pinned": [
       "io.github.lgse.Strata",
-      "com.mitchellh.ghostty",
+      "appimage-opencode-rune",
       "helium",
-      "linear",
       "signal",
+      "com.mitchellh.ghostty",
+      "linear",
       "vesktop",
       "omawrite"
-    ]
+    ],
+    "position": "right",
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 902,

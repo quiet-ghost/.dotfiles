@@ -29,7 +29,11 @@ if ! command -v unsquashfs >/dev/null; then
   exit 1
 fi
 
-is_appimage() { [[ -f $1 && -s $1 && "$(head -c 11 "$1" | tail -c 3 | od -An -tx1 | tr -d ' ')" == 414902 ]]; }
+# The AI\x02 magic, or (for runtimes that omit it, such as Crypt's) an ELF with a squashfs appended.
+is_appimage() {
+  [[ -f $1 && -s $1 ]] || return 1
+  [[ "$(head -c 11 "$1" | tail -c 3 | od -An -tx1 | tr -d ' ')" == 414902 ]] || squashfs_offset "$1" >/dev/null
+}
 
 # Byte offset of the squashfs image appended to the AppImage's ELF runtime:
 # the end of the ELF section header table. Assumes a little-endian host and image.
@@ -129,7 +133,7 @@ while IFS= read -r -d '' img; do
     log "skipped $img: rename it to use only letters, digits, spaces and ._+-"
     continue
   fi
-  is_appimage "$img" || { log "skipped $img: not an AppImage (missing AI\\x02 magic)"; continue; }
+  is_appimage "$img" || { log "skipped $img: not an AppImage (no AI\\x02 magic or appended squashfs)"; continue; }
   # Already has a hand-made launcher entry: leave it alone.
   if grep -lF -- "$img" "$DESKTOP_DIR"/*.desktop 2>/dev/null | grep -vq "/$PREFIX"; then
     continue

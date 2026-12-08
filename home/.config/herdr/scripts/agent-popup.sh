@@ -334,7 +334,7 @@ main() {
 	need_cmd flock
 	need_cmd "$HERDR"
 	if [ "$KIND" = "opencode" ]; then
-		OPENCODE="opencode2"
+		OPENCODE="opencode"
 		need_cmd "$OPENCODE"
 	else
 		need_cmd "$KIND"

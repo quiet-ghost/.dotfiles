@@ -6,10 +6,12 @@ local uv = vim.uv or vim.loop
 -- Compiler configuration
 local config = {
   cpp_standard = "c++20",
-  c_standard = "c17",
+  c_standard = "c23",
   optimization = "-O0",
   debug_symbols = "-g3",
   warnings = "-Wall -Wextra -Wno-unused-parameter",
+  -- Linked after sources; libm is separate from libc on Linux (ceil, sqrt, pow...).
+  c_libs = "-lm",
   default_compiler = "g++",
   build_dir = "build",
   pane_sizes = {
@@ -612,7 +614,7 @@ local function run_single_file()
   end
 
   local compile_cmd = string.format(
-    "%s -std=%s %s %s %s %s %s -o %s",
+    "%s -std=%s %s %s %s %s %s %s -o %s",
     compiler,
     lang == "c" and config.c_standard or config.cpp_standard,
     config.optimization,
@@ -620,6 +622,7 @@ local function run_single_file()
     config.warnings,
     table.concat(include_args, " "),
     table.concat(source_args, " "),
+    lang == "c" and config.c_libs or "",
     shell_quote(output)
   )
   

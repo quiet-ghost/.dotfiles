@@ -222,7 +222,9 @@ local function wrapped_command(opts)
     -- after Enter so the temporary pane closes, matching tmux's old behavior.
     body = body .. "; echo ''; echo 'Press Enter to close...'; read; exit"
   end
-  return body
+  -- The command is typed into an interactive shell, which echoes it. Clear
+  -- that echo so the pane shows only the command's own output.
+  return "clear; " .. body
 end
 
 ---Create a split and run a command with the standard runner UI.

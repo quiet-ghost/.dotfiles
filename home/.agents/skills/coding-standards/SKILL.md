@@ -39,10 +39,10 @@ This skill is a routing layer. Load the topic files that match the code being to
 | Task | Files to Read |
 |------|---------------|
 | Shared vocabulary | [vocabulary.md](./references/vocabulary.md) |
-| Domain values, invariants, states | [domain-modeling.md](./references/domain-modeling.md) |
+| Domain values, invariants, states, stored vs derived | [domain-modeling.md](./references/domain-modeling.md) |
 | HTTP/RPC/storage/env parsing | [boundaries-and-parsing.md](./references/boundaries-and-parsing.md) |
 | Expected failures and classification | [error-handling.md](./references/error-handling.md) |
-| Modules, adapters, seams, dependencies | [designing-modules.md](./references/designing-modules.md) |
+| Modules, adapters, seams, dependencies, call and write shape | [designing-modules.md](./references/designing-modules.md) |
 | Async, retries, cancellation | [async-and-workflows.md](./references/async-and-workflows.md) |
 | Logs, traces, redaction | [observability.md](./references/observability.md) |
 | Tests and verification | [testing-and-verification.md](./references/testing-and-verification.md) |

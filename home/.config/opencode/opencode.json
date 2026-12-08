@@ -1,6 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "build",
+  "default_agent": "lead",
+  "experimental": {
+    "codemode_agents": true,
+    "subagent_depth": 2
+  },
   "provider": {
     "claude-agent": {
       "models": {
@@ -363,7 +367,7 @@
         "command": [
           "/bin/sh",
           "-c",
-          "GITHUB_PERSONAL_ACCESS_TOKEN=$(/usr/bin/gh auth token --hostname github.com) || exit; export GITHUB_PERSONAL_ACCESS_TOKEN; exec /home/ghost/.local/share/mise/installs/github-github-github-mcp-server/latest/github-mcp-server stdio"
+          "GITHUB_PERSONAL_ACCESS_TOKEN=$(/usr/bin/gh auth token --hostname github.com) || exit; export GITHUB_PERSONAL_ACCESS_TOKEN; exec \"$HOME/.local/share/mise/installs/github-github-github-mcp-server/latest/github-mcp-server\" stdio"
         ],
         "disabled": false
       },
@@ -391,6 +395,34 @@
           "/usr/bin/chromium"
         ],
         "disabled": false
+      },
+      "browse": {
+        "type": "local",
+        "command": ["{env:HOME}/.local/bin/browse", "mcp"],
+        "disabled": false
+      },
+      "recraft": {
+        "type": "remote",
+        "url": "https://mcp.recraft.ai/mcp",
+        "disabled": false,
+        "oauth": {}
+      },
+      "elevenlabs": {
+        "type": "remote",
+        "url": "https://api.elevenlabs.io/v1/mcp",
+        "disabled": false,
+        "oauth": {}
+      },
+      "inbox": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/inboxctl",
+          "--profile",
+          "{env:HOME}/.local/share/ly.anoma.inbox/profile",
+          "mcp",
+          "--client",
+          "opencode"
+        ]
       }
     }
   },

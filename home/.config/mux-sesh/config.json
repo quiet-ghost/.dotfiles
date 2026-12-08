@@ -25,18 +25,42 @@
     "tmp*"
   ],
   "pinned_sessions": [
-    "quietghost",
-    "Boots",
-    "opengit",
-    "_quietghost",
-    "~",
-    "Boot",
-    "boot",
-    "streaming",
-    "OrderForge",
-    "ghost-tv",
-    "WoW Addons",
-    "school"
+    {
+      "herdr_workspace": "w1",
+      "name": "~"
+    },
+    {
+      "herdr_workspace": "w24",
+      "name": "boot"
+    },
+    {
+      "herdr_workspace": "w43",
+      "name": "OrderForge"
+    },
+    {
+      "herdr_workspace": "w49",
+      "name": "ghost-tv"
+    },
+    {
+      "herdr_workspace": "w4K",
+      "name": "ghost-tv"
+    },
+    {
+      "herdr_workspace": "w4M",
+      "name": "ghost-tv"
+    },
+    {
+      "herdr_workspace": "wP",
+      "name": "mux-sesh"
+    },
+    {
+      "herdr_workspace": "w30",
+      "name": "WoW Addons"
+    },
+    {
+      "herdr_workspace": "w1Z",
+      "name": "school"
+    }
   ],
   "icons": {
     "tmux": "",

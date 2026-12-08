@@ -21,9 +21,10 @@ Scan for standards-backed architecture improvement opportunities. Planning-only:
 2. Load `coding-standards/SKILL.md`, `vocabulary.md`, and relevant topic refs.
 3. Inspect code only: files, tests, modules, adapters, parsers, errors, entrypoints, and call paths.
 4. Form candidates with concrete evidence and a refactor direction.
-5. Rank globally by leverage and prune aesthetic-only ideas.
-6. Suggest context or ADR updates only when durable and specific.
-7. Ask which candidate to explore with `tech-spec`.
+5. Try to disprove each candidate: look for a guard, a test, a comment, or a local convention that makes it intentional. Drop what does not survive.
+6. Rank globally by leverage and prune aesthetic-only ideas.
+7. Suggest context or ADR updates only when durable and specific.
+8. Ask which candidate to explore with `tech-spec`.
 
 ## Look For
 
@@ -33,6 +34,7 @@ Scan for standards-backed architecture improvement opportunities. Planning-only:
 - Expected failures hidden as throws/rejections or broad strings.
 - Secrets or raw payloads reaching diagnostics.
 - Pass-through modules, accidental interfaces, dependency bags, hidden globals.
+- Stored copies of derivable facts, a sibling function per combination, boolean tails, step-by-step mutation of single-owner state.
 - Repeated orchestration or duplicated policy across entrypoints.
 - Missing cancellation, floating promises, retry-unsafe mutation, unclear workflow state.
 - Tests reaching past interfaces or forcing bad seams.

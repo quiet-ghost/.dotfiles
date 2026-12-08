@@ -287,7 +287,7 @@ accent = "#c4a7e7"
 
 status_indicators = "symbols"
 [ui.toast]
-delivery = "system"
+delivery = "off"
 delay_seconds = 1
 
 [ui.toast.herdr]
